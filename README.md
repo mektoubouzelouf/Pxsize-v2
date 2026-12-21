@@ -7,7 +7,7 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/louiswallet1993-crypto/Pxsize/releases/latest"><strong>Télécharger PXSize</strong></a>
+  <a href="https://github.com/mektoubouzelouf/Pxsize-v2/releases/latest"><strong>Télécharger PXSize</strong></a>
   · <a href="docs/INSTALLATION.md">Aide à l'installation</a>
   · <a href="https://github.com/louiswallet1993-crypto/Pxsize/issues">Signaler un problème</a>
 </p>
@@ -20,7 +20,7 @@ Tout se fait sur votre ordinateur, sans compte. Vos images et vidéos ne sont pa
 
 ## Télécharger
 
-**[Télécharger PXSize pour Windows](https://github.com/louiswallet1993-crypto/Pxsize/releases/download/v2.0.0/PXSize-2.0.0-Windows-Setup.exe)** — Windows 10 ou 11, PC 64 bits Intel / AMD.
+**[Télécharger PXSize pour Windows](https://github.com/mektoubouzelouf/Pxsize-v2/releases/download/v2.1.0/PXSize-2.1.0-Windows-Setup.exe)** — Windows 10 ou 11, PC 64 bits Intel / AMD.
 
 **Mac et Linux : en préparation.** Ces versions ne sont pas proposées dans la première release. Les contrôles et points restant à valider sont décrits dans le [suivi des plateformes](docs/PLATFORMS.md).
 
@@ -34,7 +34,7 @@ Pas besoin d'installer Node.js ni de savoir coder. Les fichiers « Source code �
 2. **Trouvez votre style** : choisissez un effet, ajustez la taille des motifs, puis essayez le noir et blanc ou votre propre palette de couleurs.
 3. **Cliquez sur `EXPORT`** : enregistrez votre image en **PNG** ou votre vidéo en **MP4**.
 
-Huit effets sont proposés, avec aperçu interactif, zoom, thème clair ou sombre et conservation de la transparence des images avec l'option `ALPHA`.
+Neuf effets sont proposés, dont **Cross Stitch** (broderie au point de croix, exportée en PNG transparent), avec aperçu interactif, zoom, thème clair ou sombre et conservation de la transparence des images avec l'option `ALPHA`.
 
 ## Bon à savoir
 
