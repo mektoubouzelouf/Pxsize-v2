@@ -603,3 +603,17 @@ canvas.fx-theme {
   *, canvas.fx-glitch { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   canvas.fx-theme { display: none !important; }
 }
+
+/* ── BRODERIE ───────────────────────────────────────────────────── */
+.stitch-group { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.stitch-group[hidden], .stitch-group [hidden] { display: none; }
+.stitch-group > div:not(.swatch-row) { align-self: stretch; }
+.stitch-group .lbl { margin-bottom: 4px; }
+.swatch-row { display: flex; gap: 18px; }
+.swatch-row label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.swatch-row .lbl { margin: 0; }
+.swatch-row input[type='color'] { width: 22px; height: 22px; border: 1px solid var(--fg); background: none; padding: 1px; cursor: pointer; }
+.swatch-row input[type='color']::-webkit-color-swatch-wrapper { padding: 0; }
+.swatch-row input[type='color']::-webkit-color-swatch { border: none; }
+.st-check { display: flex; align-items: center; gap: 7px; font-family: 'TradeWinds', serif; font-size: 11px; cursor: pointer; }
+.st-check input { accent-color: var(--fg); }

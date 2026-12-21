@@ -479,6 +479,249 @@
     return oc.getImageData(0, 0, W, H);
   }
 
+  // ─── BRODERIE (point de croix) ───────────────────────────────────
+  /*
+   * Une cellule = un point de croix. Le moteur ne rend QUE les fils, sur fond
+   * transparent : la toile et la photo de fond sont composées par render.js.
+   *
+   *   B&W   → un seul fil, posé là où l'image est sombre (seuil)
+   *   Color → couleurs de la photo réduites à N fils, ou la palette
+   *
+   * Les pixels transparents de la source ne sont jamais brodés.
+   */
+  function shade(rgb, k) {
+    const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k);
+    return `rgb(${f(rgb[0])},${f(rgb[1])},${f(rgb[2])})`;
+  }
+
+  /**
+   * Un point de croix en fil retors, pré-dessiné en 3× puis réduit par
+   * drawImage. `relief` 0 = aplat net (broderie « bitmap »), 1 = fil gonflé
+   * avec ombre, torsion, grain et fibres qui dépassent.
+   */
+  function stitchSprite(rgb, c, thick, relief, variant, filled) {
+    const S = 3;                                   // suréchantillonnage
+    const pad = Math.ceil(c * 0.35);
+    const side = (c + pad * 2) * S;
+    const cv = new OffscreenCanvas(side, side);
+    const x = cv.getContext('2d', { willReadFrequently: true });
+    let seed = 0;
+    const rnd = () => seededRand(variant + 1, ++seed);
+    const jit = k => (rnd() - 0.5) * c * S * k;
+
+    const lo = (pad + c * 0.1) * S, hi = (pad + c * 0.9) * S;
+    const w = c * S * (0.18 + 0.36 * thick);
+    const tone = (rnd() - 0.5) * 0.14 * relief;    // bain de teinture irrégulier
+
+    const strand = (ax, ay, bx, by, k) => {
+      const len = Math.hypot(bx - ax, by - ay);
+      const ux = (bx - ax) / len, uy = (by - ay) / len;
+      const nx = -uy, ny = ux;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2;
+      const half = w / 2;
+      // Fuseau : ventre au milieu, bouts resserrés là où le fil plonge
+      const body = () => {
+        const end = half * (1 - 0.3 * relief), belly = half * (1 + 0.45 * relief);
+        x.beginPath();
+        x.moveTo(ax + nx * end, ay + ny * end);
+        x.quadraticCurveTo(mx + nx * belly, my + ny * belly, bx + nx * end, by + ny * end);
+        x.quadraticCurveTo(bx + ux * end * 1.6, by + uy * end * 1.6, bx - nx * end, by - ny * end);
+        x.quadraticCurveTo(mx - nx * belly, my - ny * belly, ax - nx * end, ay - ny * end);
+        x.quadraticCurveTo(ax - ux * end * 1.6, ay - uy * end * 1.6, ax + nx * end, ay + ny * end);
+        x.closePath();
+      };
+
+      x.save();
+      x.shadowColor = `rgba(0,0,0,${0.5 * relief})`;
+      x.shadowBlur = w * 0.35;
+      x.shadowOffsetX = w * 0.12;
+      x.shadowOffsetY = w * 0.28;
+      x.fillStyle = shade(rgb, k + tone - 0.18 * relief);
+      body(); x.fill();
+      x.restore();
+
+      x.save();
+      body(); x.clip();
+      x.lineCap = 'round';
+      // Volume cylindrique : passes de plus en plus fines et claires, vers la lumière
+      const light = ny * -1 + nx * -1 > 0 ? 1 : -1;
+      for (const [width, off, l] of [[0.72, 0.08, -0.04], [0.45, 0.15, 0.08], [0.16, 0.2, 0.22]]) {
+        x.strokeStyle = shade(rgb, k + tone + l * relief);
+        x.lineWidth = w * width;
+        x.beginPath();
+        x.moveTo(ax + nx * w * off * light, ay + ny * w * off * light);
+        x.lineTo(bx + nx * w * off * light, by + ny * w * off * light);
+        x.stroke();
+      }
+      // Torsion : sillons en S le long du fil
+      const pitch = w * 0.42;
+      for (let d = rnd() * pitch; d < len; d += pitch) {
+        const px = ax + ux * d, py = ay + uy * d;
+        const groove = (dx, style, width) => {
+          x.strokeStyle = style; x.lineWidth = width;
+          x.beginPath();
+          x.moveTo(px + dx * ux - nx * half * 1.3 - ux * half * 0.7, py + dx * uy - ny * half * 1.3 - uy * half * 0.7);
+          x.quadraticCurveTo(px + dx * ux, py + dx * uy,
+            px + dx * ux + nx * half * 1.3 + ux * half * 0.7, py + dx * uy + ny * half * 1.3 + uy * half * 0.7);
+          x.stroke();
+        };
+        groove(0, `rgba(0,0,0,${0.34 * relief})`, w * 0.09);
+        groove(w * 0.13, `rgba(255,255,255,${0.2 * relief})`, w * 0.06);
+      }
+      x.restore();
+    };
+
+    if (filled) {   // bourrage : quatre brins sous la croix, plus aucun jour
+      const m = (lo + hi) / 2;
+      strand(lo, m, m, lo, -0.2); strand(m, hi, hi, m, -0.2);
+      strand(lo, m, m, hi, -0.24); strand(m, lo, hi, m, -0.24);
+    }
+    strand(lo + jit(0.1), lo + jit(0.1), hi + jit(0.1), hi + jit(0.1), -0.12);   // dessous
+    strand(lo + jit(0.1), hi + jit(0.1), hi + jit(0.1), lo + jit(0.1), 0);       // dessus
+
+    // Grain mat de la laine
+    const img = x.getImageData(0, 0, side, side);
+    const d = img.data;
+    for (let i = 0, n = 0; i < d.length; i += 4, n++) {
+      if (!d[i + 3]) continue;
+      const g = (seededRand(n % side, (n / side | 0) + variant * 31) - 0.5) * 38 * relief;
+      d[i] += g; d[i + 1] += g; d[i + 2] += g;
+    }
+    x.putImageData(img, 0, 0);
+
+    // Fibres qui s'échappent
+    x.lineWidth = Math.max(1, c * S * 0.014);
+    x.lineCap = 'round';
+    for (let f = 0; f < Math.round(9 * relief); f++) {
+      const t = 0.1 + rnd() * 0.8;
+      const px = lo + (hi - lo) * t, py = f % 2 ? px : hi - (hi - lo) * t;
+      const a = rnd() * Math.PI * 2, r = w * (0.5 + rnd() * 0.45);
+      x.strokeStyle = shade(rgb, 0.1);
+      x.globalAlpha = 0.55;
+      x.beginPath();
+      x.moveTo(px, py);
+      x.quadraticCurveTo(px + Math.cos(a) * r * 0.7, py + Math.sin(a) * r * 0.7,
+        px + Math.cos(a + 0.7) * r, py + Math.sin(a + 0.7) * r);
+      x.stroke();
+    }
+    return { cv, pad, size: c + pad * 2 };
+  }
+
+  /** k-moyennes déterministe : ramène les couleurs à un nombre de fils */
+  function quantize(cells, k) {
+    const step = Math.max(1, Math.ceil(cells.length / 6000));
+    const sample = cells.filter((_, i) => i % step === 0);
+    const dist = (a, b) => {
+      const dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2];
+      return 2 * dr * dr + 4 * dg * dg + 3 * db * db;
+    };
+    const nearest = (col, list) => {
+      let best = 0, bd = Infinity;
+      for (let i = 0; i < list.length; i++) {
+        const d = dist(col, list[i]);
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    };
+
+    // Graines les plus éloignées : les petites touches de couleur survivent
+    const centers = [sample[0].rgb.slice()];
+    const far = sample.map(s => dist(s.rgb, centers[0]));
+    while (centers.length < k) {
+      let bi = 0;
+      for (let i = 1; i < far.length; i++) if (far[i] > far[bi]) bi = i;
+      if (far[bi] === 0) break;
+      const c = sample[bi].rgb.slice();
+      centers.push(c);
+      for (let i = 0; i < far.length; i++) far[i] = Math.min(far[i], dist(sample[i].rgb, c));
+    }
+
+    for (let it = 0; it < 6; it++) {
+      const sum = centers.map(() => [0, 0, 0, 0]);
+      for (const s of sample) {
+        const t = sum[nearest(s.rgb, centers)];
+        t[0] += s.rgb[0]; t[1] += s.rgb[1]; t[2] += s.rgb[2]; t[3]++;
+      }
+      sum.forEach((t, i) => { if (t[3]) centers[i] = [t[0] / t[3], t[1] / t[3], t[2] / t[3]].map(Math.round); });
+    }
+    for (const cell of cells) cell.rgb = centers[nearest(cell.rgb, centers)];
+  }
+
+  function applyStitch(data, W, H, p, P) {
+    const { threshold, mode, stitch } = p;
+    const c = Math.max(4, p.size);
+    const thresh = threshold * 2.55;
+    const mono = mode !== 'color';
+    const { ctx: oc } = scratch('stitch', W, H);
+    oc.clearRect(0, 0, W, H);
+
+    /* Fond uni à détourer (Color) : couleur médiane du pourtour, seulement si
+       le pourtour est majoritairement opaque (sinon l'image est déjà détourée) */
+    let key = null;
+    const tol = stitch.removeBg * 2.2;
+    if (!mono && tol > 0) {
+      const edge = [[], [], []];
+      let total = 0;
+      const add = (x, y) => {
+        const i = (y * W + x) * 4;
+        total++;
+        if (data[i + 3] < 128) return;
+        edge[0].push(data[i]); edge[1].push(data[i + 1]); edge[2].push(data[i + 2]);
+      };
+      for (let x = 0; x < W; x++) { add(x, 0); add(x, H - 1); }
+      for (let y = 0; y < H; y++) { add(0, y); add(W - 1, y); }
+      if (edge[0].length > total / 2) key = edge.map(v => v.sort((a, b) => a - b)[v.length >> 1]);
+    }
+
+    const kept = [];
+    for (let cy = 0; cy < H; cy += c) {
+      const yEnd = Math.min(cy + c, H);
+      for (let cx = 0; cx < W; cx += c) {
+        const xEnd = Math.min(cx + c, W);
+        let n = 0, total = 0, top = null;
+        const bins = new Map();
+        for (let py = cy; py < yEnd; py++) {
+          for (let px = cx; px < xEnd; px++) {
+            const i = (py * W + px) * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            total++;
+            if (data[i + 3] < 128) continue;
+            if (mono ? getLuma(r, g, b) >= thresh
+                     : key && Math.hypot(r - key[0], g - key[1], b - key[2]) <= tol) continue;
+            n++;
+            if (mono) continue;
+            const id = (r >> 5 << 6) | (g >> 5 << 3) | (b >> 5);
+            let bin = bins.get(id);
+            if (!bin) bins.set(id, bin = [0, 0, 0, 0]);
+            bin[0] += r; bin[1] += g; bin[2] += b; bin[3]++;
+            if (!top || bin[3] > top[3]) top = bin;
+          }
+        }
+        // Part de motif dans la cellule : les traits fins sont conservés
+        if (n / total < (mono ? 0.3 : 0.4)) continue;
+        kept.push({ cx, cy, rgb: mono ? hexToRgb(stitch.thread)
+          : [0, 1, 2].map(k => Math.round(top[k] / top[3])) });
+      }
+    }
+
+    if (!mono && kept.length) {
+      if (stitch.photoColors) quantize(kept, stitch.threads);
+      else for (const s of kept) s.rgb = hexToRgb(P.hex[palIndex(getLuma(...s.rgb) / 255, P)]);
+    }
+
+    const sprites = new Map();
+    const thick = stitch.thickness / 100;
+    const relief = stitch.relief / 100;
+    for (const s of kept) {
+      const v = Math.floor(seededRand(s.cx, s.cy) * 6);
+      const id = `${s.rgb}/${v}`;
+      let sp = sprites.get(id);
+      if (!sp) sprites.set(id, sp = stitchSprite(s.rgb, c, thick, relief, v, stitch.filled));
+      oc.drawImage(sp.cv, s.cx - sp.pad, s.cy - sp.pad, sp.size, sp.size);
+    }
+    return oc.getImageData(0, 0, W, H);
+  }
+
   // ═══════════════════════════════════════════════════════════════════
   // DISPATCH
   // ═══════════════════════════════════════════════════════════════════
@@ -506,7 +749,8 @@
      * Alpha désactivé → rien de tout ça ne s'exécute, sortie inchangée.
      */
     let mask = null;
-    if (p.alpha) {
+    // La broderie gère elle-même la transparence (les fils débordent du masque)
+    if (p.alpha && p.algorithm !== 'stitch') {
       mask = new Uint8ClampedArray(W * H);
       let hasTransparency = false;
       for (let i = 0, j = 0; j < mask.length; i += 4, j++) {
@@ -540,6 +784,7 @@
       case 'bayer8':   return applyBayer(data, W, H, p, P, 'bayer8');
       case 'digits':   return applyCharRenderer(data, W, H, p, P);
       case 'lines':    return applyLines(data, W, H, p, P);
+      case 'stitch':   return applyStitch(data, W, H, p, P);
       default:         return new ImageData(data, W, H);
     }
   }

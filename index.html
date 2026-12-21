@@ -28,6 +28,7 @@
           <option value="bayer8">Bayer 8×8</option>
           <option value="digits">Random Digits</option>
           <option value="lines">Line Warp</option>
+          <option value="stitch">Cross Stitch</option>
         </select>
       </div>
 
@@ -77,6 +78,45 @@
         <div class="slider-row">
           <input type="range" id="threshold-slider" min="0" max="100" value="50">
           <span class="slider-val" id="threshold-val">50</span>
+        </div>
+      </div>
+
+      <!-- Broderie (Cross Stitch uniquement) : sortie toujours transparente -->
+      <div class="grp stitch-group" id="stitch-group" hidden>
+        <div class="swatch-row" id="st-thread-row">
+          <label><input type="color" id="st-thread" value="#b5121b"><span class="lbl">THREAD</span></label>
+        </div>
+        <div>
+          <div class="lbl">THICKNESS</div>
+          <div class="slider-row">
+            <input type="range" id="st-thickness" min="0" max="100" value="70">
+            <span class="slider-val" id="st-thickness-val">70</span>
+          </div>
+        </div>
+        <div>
+          <div class="lbl">TEXTURE</div>
+          <div class="slider-row">
+            <input type="range" id="st-relief" min="0" max="100" value="75">
+            <span class="slider-val" id="st-relief-val">75</span>
+          </div>
+        </div>
+        <label class="st-check"><input type="checkbox" id="st-filled"> FULL STITCH</label>
+        <div class="stitch-group" id="st-color-opts">
+          <label class="st-check"><input type="checkbox" id="st-photo-colors" checked> PHOTO COLORS</label>
+        <div id="st-threads-row">
+          <div class="lbl">THREADS</div>
+          <div class="slider-row">
+            <input type="range" id="st-threads" min="2" max="32" value="12">
+            <span class="slider-val" id="st-threads-val">12</span>
+          </div>
+        </div>
+        <div>
+          <div class="lbl">REMOVE BACKGROUND</div>
+          <div class="slider-row">
+            <input type="range" id="st-removebg" min="0" max="100" value="15">
+            <span class="slider-val" id="st-removebg-val">15</span>
+          </div>
+        </div>
         </div>
       </div>
 
@@ -220,6 +260,7 @@
 <script src="src/ui/fx.js"></script>
 <script src="src/ui/controls.js"></script>
 <script src="src/ui/palette.js"></script>
+<script src="src/ui/stitch.js"></script>
 <script src="src/ui/picker.js"></script>
 <script src="src/ui/files.js"></script>
 <script src="src/ui/video.js"></script>

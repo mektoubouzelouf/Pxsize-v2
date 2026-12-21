@@ -53,6 +53,15 @@ PX.render = (function () {
       linesDir: state.linesDir,
       distortion: state.distortion,
       alpha: state.alpha,
+      stitch: {
+        thread: state.stitch.thread,
+        thickness: state.stitch.thickness,
+        relief: state.stitch.relief,
+        filled: state.stitch.filled,
+        photoColors: state.stitch.photoColors,
+        threads: state.stitch.threads,
+        removeBg: state.stitch.removeBg
+      },
       palette: state.palette.map(c => ({ color: c.color, weight: c.weight }))
     };
   }
@@ -80,7 +89,13 @@ PX.render = (function () {
       const pd = getPreviewDims();
       return { w: Math.floor(pd.w / 2) * 2, h: Math.floor(pd.h / 2) * 2 };
     }
-    return getSourceDims();
+    const d = getSourceDims();
+    // Broderie : au moins 3000 px de grand côté, sinon le fil n'a pas de matière
+    if (state.algorithm === 'stitch') {
+      const k = Math.max(1, 3000 / Math.max(d.w, d.h));
+      return { w: Math.round(d.w * k), h: Math.round(d.h * k) };
+    }
+    return d;
   }
 
   // ── Overlay de traitement : n'apparaît que si le rendu traîne ─────

@@ -36,6 +36,17 @@ PX.state = {
   linesDir: 'h',         // 'h' | 'v'
   distortion: 50,        // 0–100 (Line Warp : amplitude du déplacement)
   alpha: false,          // conserver la transparence de la source
+
+  // Broderie
+  stitch: {
+    thread: '#b5121b',   // fil unique (mode B&W)
+    thickness: 70,
+    relief: 75,
+    filled: false,       // point plein : la toile ne se voit plus
+    photoColors: true,   // Color : fils tirés de la photo, sinon palette
+    threads: 12,
+    removeBg: 15
+  },
   picker: { h: 30, s: 80, v: 85 },
 
   theme: 'bright'        // 'bright' | 'dark'

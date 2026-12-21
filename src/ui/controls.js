@@ -27,12 +27,15 @@ PX.controls = (function () {
     // Alpha : sans objet sur une vidéo (les frames sont toujours opaques)
     dom.alphaRow.hidden = state.sourceType === 'video';
 
+    const isStitch = state.algorithm === 'stitch';
+    if (PX.stitchUI.update()) PX.fx.reveal(document.getElementById('stitch-group'));
+
     if (setVisible(dom.thresholdGroup, isBW && !isLines))  PX.fx.reveal(dom.thresholdGroup);
-    if (setVisible(dom.ditherGroup, !isBW && !isLines))     PX.fx.reveal(dom.ditherGroup);
+    if (setVisible(dom.ditherGroup, !isBW && !isLines && !isStitch)) PX.fx.reveal(dom.ditherGroup);
     if (setVisible(dom.linesDirGroup, isLines))             PX.fx.reveal(dom.linesDirGroup);
     if (setVisible(dom.distortionGroup, isLines))           PX.fx.reveal(dom.distortionGroup);
 
-    if (setVisible(dom.paletteGroup, !isBW)) {
+    if (setVisible(dom.paletteGroup, !isBW && !(isStitch && state.stitch.photoColors))) {
       // Le label puis les lignes en cascade, sinon le clip du parent
       // rognerait l'animation des enfants
       PX.fx.reveal(dom.paletteGroup.querySelector('.lbl'));
@@ -68,6 +71,7 @@ PX.controls = (function () {
 
   function init() {
     dom.algoSelect.addEventListener('change', () => {
+      PX.stitchUI.adaptSize(dom.algoSelect.value);
       state.algorithm = dom.algoSelect.value;
       updateVisibility();
       PX.render.trigger();
