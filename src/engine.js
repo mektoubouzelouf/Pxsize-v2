@@ -608,79 +608,88 @@
   }
 
   /**
-   * Une maille jersey (point de jersey / « V »), pré-dessinée en 3×.
-   * Deux jambes de fil retors qui se rejoignent en bas ; la pointe du V
-   * recouvre le haut de la maille du dessous. Le creux entre les jambes est
-   * rempli d'une teinte sombre (la maille d'en dessous), donc aucun jour.
+   * Une maille de tricot : une arche « ∧ » à plat, comme sur un maillot
+   * jacquard. Deux jambes se rejoignent en haut ; l'encoche du bas épouse la
+   * pointe de la maille du dessous. Les mailles ne se touchent qu'aux
+   * extrémités : un mince jour les sépare, d'un rang à l'autre comme d'une
+   * colonne à l'autre. La maille déborde de sa cellule vers le bas (les pieds).
    */
   function knitSprite(rgb, cw, ch, thick, relief, variant) {
     const S = 3;
-    const pad = Math.ceil(cw * 0.3);
-    const w = cw + pad * 2, h = ch + pad * 2;
+    const r = Math.min(cw, ch) * 0.07;                // rayon d'arrondi (contour à joint rond, la forme est rétrécie d'autant)
+    const gx = cw * 0.06, gy = ch * 0.04;           // jours entre colonnes / rangs
+    const hw = cw / 2 - gx - r / 2;                          // demi-largeur de la maille
+    const D = ch - gy - r;                                // épaisseur verticale de la bande
+    const Hs = ch * 1.4;                             // hauteur totale (pieds compris)
+    const P = 1.2;                                    // flancs presque droits, pointe arrondie
+    const pad = Math.ceil(cw * 0.2);
+    const w = cw + pad * 2, h = Math.ceil(Hs + gy) + pad * 2;
     const cv = new OffscreenCanvas(w * S, h * S);
     const x = cv.getContext('2d', { willReadFrequently: true });
-    let seed = 0;
-    const rnd = () => seededRand(variant + 11, ++seed);
-    const CW = cw * S, CH = ch * S, ox = pad * S, oy = pad * S;
-    const legW = CW * (0.4 + 0.16 * thick);
-    const tone = (rnd() - 0.5) * 0.12 * relief;
-    const jit = k => (rnd() - 0.5) * CW * k;
-    x.lineCap = 'round';
+    const O = dx => Hs * Math.pow(Math.abs(dx) / hw, P);
+    const ox = (pad + cw / 2) * S, oy = (pad + gy / 2) * S;
+    const X = dx => ox + dx * S, Y = y => oy + y * S;
 
-    const line = (ax, ay, bx, by) => { x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); };
+    const inset = (dx, y) => [X(dx), Y(y)];
+    const xi = hw * Math.pow((Hs - D) / Hs, 1 / P);   // où l'encoche rejoint le bord du pied
+    const pts = [];
+    const N = 36;
+    for (let k = 0; k <= N; k++) { const dx = -hw + (2 * hw * k) / N; pts.push(inset(dx, O(dx))); }   // dessus
+    for (let k = N; k >= 0; k--) { const dx = -xi + (2 * xi * k) / N; pts.push(inset(dx, O(dx) + D)); } // encoche
+    x.beginPath();
+    pts.forEach(([a, b], k) => (k ? x.lineTo(a, b) : x.moveTo(a, b)));
+    x.closePath();
 
-    // Creux : la maille du dessous, dans l'ombre
-    x.strokeStyle = shade(rgb, -(0.25 + 0.3 * relief));
-    x.lineWidth = legW * 0.95;
-    line(ox + CW * 0.5, oy + CH * 0.0, ox + CW * 0.5, oy + CH * 0.95);
+    const tone = (seededRand(variant + 11, 5) - 0.5) * 0.1 * relief;
+    let fill = shade(rgb, tone);
+    if (relief > 0) {
+      const g = x.createLinearGradient(X(-hw), Y(0), X(hw), Y(Hs));
+      g.addColorStop(0, shade(rgb, tone + 0.14 * relief));
+      g.addColorStop(1, shade(rgb, tone - 0.2 * relief));
+      fill = g;
+    }
+    x.fillStyle = fill;
+    x.strokeStyle = fill;
+    x.lineJoin = 'round';
+    x.lineWidth = r * S;
+    x.save();
+    if (relief > 0) { x.shadowColor = `rgba(0,0,0,${0.45 * relief})`; x.shadowBlur = r * S * 1.2; x.shadowOffsetY = r * S * 0.5; }
+    x.fill();
+    x.restore();
+    x.stroke();
 
-    const leg = (tx, ty, bx, by, k) => {
-      const dx = bx - tx, dy = by - ty, len = Math.hypot(dx, dy);
-      const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;   // n pointe à gauche : lumière en haut à gauche
+    // Jour visible tout autour de la maille : on grignote le contour vers l'intérieur
+    x.save();
+    x.globalCompositeOperation = 'destination-out';
+    x.strokeStyle = '#000';
+    x.lineWidth = (r + cw * 0.02) * S;
+    x.stroke();
+    x.restore();
 
+    // Fil retors : fines stries parallèles aux jambes, seulement si on veut du relief
+    if (relief > 0) {
       x.save();
-      x.shadowColor = `rgba(0,0,0,${0.55 * relief})`;
-      x.shadowBlur = legW * 0.3;
-      x.shadowOffsetY = legW * 0.12;
-      x.strokeStyle = shade(rgb, k + tone - (0.2 + 0.12 * relief));
-      x.lineWidth = legW;
-      line(tx, ty, bx, by);
+      x.clip();
+      x.strokeStyle = `rgba(0,0,0,${0.22 * relief})`;
+      x.lineWidth = Math.max(1, S * 0.9);
+      const step = Math.max(3, ch * 0.16);
+      for (let t = -Hs; t < Hs * 2; t += step) {
+        x.beginPath(); x.moveTo(X(-hw), Y(t + O(hw) * 0)); x.lineTo(X(0), Y(t - Hs * 0.5)); x.stroke();
+      }
       x.restore();
+    }
 
-      for (const [wd, off, l] of [[0.84, 0, -0.02], [0.52, 0.1, 0.1], [0.2, 0.17, 0.26]]) {
-        x.strokeStyle = shade(rgb, k + tone + l * relief);
-        x.lineWidth = legW * wd;
-        const sx = nx * legW * off, sy = ny * legW * off;
-        line(tx + sx, ty + sy, bx + sx, by + sy);
-      }
-
-      // Torsion du fil : sillons obliques le long de la jambe
-      const pitch = legW * 0.55;
-      for (let d = rnd() * pitch; d < len; d += pitch) {
-        const px = tx + ux * d, py = ty + uy * d;
-        const g = (off, style, width) => {
-          x.strokeStyle = style; x.lineWidth = width;
-          line(px + off * ux - nx * legW * 0.32 - ux * legW * 0.12, py + off * uy - ny * legW * 0.32 - uy * legW * 0.12,
-               px + off * ux + nx * legW * 0.32 + ux * legW * 0.12, py + off * uy + ny * legW * 0.32 + uy * legW * 0.12);
-        };
-        g(0, `rgba(0,0,0,${0.3 * relief})`, legW * 0.08);
-        g(legW * 0.12, `rgba(255,255,255,${0.16 * relief})`, legW * 0.05);
-      }
-    };
-
-    leg(ox + CW * 0.2 + jit(0.03), oy + CH * 0.0 + jit(0.03), ox + CW * 0.5 + jit(0.03), oy + CH * 1.0, 0);
-    leg(ox + CW * 0.8 + jit(0.03), oy + CH * 0.0 + jit(0.03), ox + CW * 0.5 + jit(0.03), oy + CH * 1.0, -0.05);
-
-    // Grain mat de la laine
     const img = x.getImageData(0, 0, cv.width, cv.height);
     const d = img.data, side = cv.width;
-    for (let i = 0, n = 0; i < d.length; i += 4, n++) {
-      if (!d[i + 3]) continue;
-      const g = (seededRand(n % side, (n / side | 0) + variant * 31) - 0.5) * 36 * relief;
-      d[i] += g; d[i + 1] += g; d[i + 2] += g;
+    if (relief > 0) {
+      for (let i = 0, n = 0; i < d.length; i += 4, n++) {
+        if (!d[i + 3]) continue;
+        const gr = (seededRand(n % side, (n / side | 0) + variant * 31) - 0.5) * 36 * relief;
+        d[i] += gr; d[i + 1] += gr; d[i + 2] += gr;
+      }
+      x.putImageData(img, 0, 0);
     }
-    x.putImageData(img, 0, 0);
-    return { cv, pad, w, h };
+    return { cv, pad, padY: pad + gy / 2, w, h };
   }
 
   /** k-moyennes déterministe : ramène les couleurs à un nombre de fils */
@@ -726,7 +735,7 @@
   function applyYarn(data, W, H, p, P, knit) {
     const { threshold, mode, stitch } = p;
     const c = Math.max(4, p.size);
-    const ch = knit ? Math.max(3, Math.round(c * 0.8)) : c;   // une maille est plus large que haute
+    const ch = knit ? Math.max(3, Math.round(c * 0.92)) : c;   // une maille est un peu plus large que haute
     const thresh = threshold * 2.55;
     const mono = mode !== 'color';
     const { ctx: oc } = scratch('stitch', W, H);
@@ -808,21 +817,11 @@
     const rows = Math.ceil(H / ch), cols = Math.ceil(W / c);
     const cellRgb = (cx, cy) => { const s = byCell.get(cx + ',' + cy); return s ? s.rgb : bg; };
 
-    /* Sous-couche sombre sous les cellules, donc aucun jour entre les mailles.
-       Sans fond tricoté, seules les cellules intérieures du motif en reçoivent :
-       la silhouette reste nette. */
-    {
-      let last = null;
-      for (let r = 0; r < rows; r++) {
-        for (let q = 0; q < cols; q++) {
-          const cx = q * c, cy = r * ch;
-          if (!bg && !(byCell.has(cx + ',' + cy) && byCell.has((cx - c) + ',' + cy) && byCell.has((cx + c) + ',' + cy))) continue;
-          const rgb = cellRgb(cx, cy);
-          const fill = shade(rgb, -0.45);
-          if (fill !== last) { oc.fillStyle = fill; last = fill; }
-          oc.fillRect(q * c, r * ch, c, ch);
-        }
-      }
+    /* Les jours entre mailles montrent le fond : sombre quand le fond tricoté
+       est actif, transparent sinon (le PNG se pose sur la photo dans Photoshop). */
+    if (bg) {
+      oc.fillStyle = shade(bg, -0.5);
+      oc.fillRect(0, 0, W, H);
     }
 
     for (let r = rows - 1; r >= 0; r--) {
@@ -835,7 +834,7 @@
         const id = `${rgb}/${v}`;
         let sp = sprites.get(id);
         if (!sp) sprites.set(id, sp = knitSprite(rgb, c, ch, thick, relief, v));
-        oc.drawImage(sp.cv, cx - sp.pad, cy - sp.pad, sp.w, sp.h);
+        oc.drawImage(sp.cv, cx - sp.pad, cy - sp.padY, sp.w, sp.h);
       }
     }
     return oc.getImageData(0, 0, W, H);
