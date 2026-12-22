@@ -616,12 +616,12 @@
    */
   function knitSprite(rgb, cw, ch, thick, relief, variant) {
     const S = 3;
-    const r = Math.min(cw, ch) * 0.07;                // rayon d'arrondi (contour à joint rond, la forme est rétrécie d'autant)
-    const gx = cw * 0.06, gy = ch * 0.04;           // jours entre colonnes / rangs
-    const hw = cw / 2 - gx - r / 2;                          // demi-largeur de la maille
+    const r = Math.min(cw, ch) * 0.1;                // rayon d'arrondi (contour à joint rond, la forme est rétrécie d'autant)
+    const gx = cw * 0.03, gy = ch * 0.03;           // jours entre colonnes / rangs
+    const hw = cw / 2 - gx;                          // demi-largeur de la maille
     const D = ch - gy - r;                                // épaisseur verticale de la bande
     const Hs = ch * 1.4;                             // hauteur totale (pieds compris)
-    const P = 1.2;                                    // flancs presque droits, pointe arrondie
+    const P = 1.5;                                    // flancs presque droits, pointe arrondie
     const pad = Math.ceil(cw * 0.2);
     const w = cw + pad * 2, h = Math.ceil(Hs + gy) + pad * 2;
     const cv = new OffscreenCanvas(w * S, h * S);
@@ -662,7 +662,7 @@
     x.save();
     x.globalCompositeOperation = 'destination-out';
     x.strokeStyle = '#000';
-    x.lineWidth = (r + cw * 0.02) * S;
+    x.lineWidth = (r + cw * 0.012) * S;
     x.stroke();
     x.restore();
 
@@ -735,7 +735,7 @@
   function applyYarn(data, W, H, p, P, knit) {
     const { threshold, mode, stitch } = p;
     const c = Math.max(4, p.size);
-    const ch = knit ? Math.max(3, Math.round(c * 0.92)) : c;   // une maille est un peu plus large que haute
+    const ch = knit ? Math.max(3, Math.round(c * 0.68)) : c;   // une maille est un peu plus large que haute
     const thresh = threshold * 2.55;
     const mono = mode !== 'color';
     const { ctx: oc } = scratch('stitch', W, H);
