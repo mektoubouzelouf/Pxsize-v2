@@ -37,6 +37,9 @@ PX.state = {
   distortion: 50,        // 0–100 (Line Warp : amplitude du déplacement)
   alpha: false,          // conserver la transparence de la source
 
+  // Tricot (partage épaisseur / texture / couleurs de fils avec la broderie)
+  knit: { thread: '#f6f2ea', bg: '#b3171d', bgOn: true },
+
   // Broderie
   stitch: {
     thread: '#b5121b',   // fil unique (mode B&W)

@@ -13,9 +13,13 @@ PX.stitchUI = (function () {
   function update() {
     const group = el('stitch-group');
     const was = !group.hidden;
-    const on = state.algorithm === 'stitch';
+    const knit = state.algorithm === 'knit';
+    const on = state.algorithm === 'stitch' || knit;
     group.hidden = !on;
-    el('st-thread-row').hidden = state.mode !== 'bw';
+    el('st-thread-row').hidden = state.mode !== 'bw' || knit;
+    el('kn-opts').hidden = !knit;
+    el('kn-thread-wrap').hidden = state.mode !== 'bw';
+    el('st-filled-row').hidden = knit;
     el('st-color-opts').hidden = state.mode !== 'color';
     el('st-threads-row').hidden = !state.stitch.photoColors;
     if (on) dom.alphaRow.hidden = true;   // la broderie sort toujours en PNG transparent
@@ -31,12 +35,15 @@ PX.stitchUI = (function () {
 
   /* La taille par défaut (31) est trop grosse pour des points de croix : on
      vise ~110 points en largeur, et on rend l'ancienne valeur en sortant. */
+  const DIVISOR = { stitch: 75, knit: 100 };   // nombre de mailles visé sur le grand côté
+
   function adaptSize(next) {
-    if (next === 'stitch' && state.algorithm !== 'stitch') {
-      previousSize = state.size;
+    const cur = state.algorithm;
+    if (DIVISOR[next] && next !== cur) {
+      if (!DIVISOR[cur]) previousSize = state.size;
       const long = state.hasContent ? Math.max(...Object.values(PX.render.getSourceDims())) : 3000;
-      setSize(Math.max(6, Math.min(60, Math.round(Math.max(3000, long) / 75))));
-    } else if (next !== 'stitch' && state.algorithm === 'stitch' && previousSize !== null) {
+      setSize(Math.max(6, Math.min(60, Math.round(Math.max(3000, long) / DIVISOR[next]))));
+    } else if (!DIVISOR[next] && DIVISOR[cur] && previousSize !== null) {
       setSize(previousSize);
     }
   }
@@ -47,6 +54,9 @@ PX.stitchUI = (function () {
 
     const color = (id, key) => el(id).addEventListener('input', e => { s[key] = e.target.value; changed(); });
     color('st-thread', 'thread');
+    el('kn-thread').addEventListener('input', e => { state.knit.thread = e.target.value; PX.render.trigger(); });
+    el('kn-bg').addEventListener('input', e => { state.knit.bg = e.target.value; PX.render.trigger(); });
+    el('kn-bgon').addEventListener('change', e => { state.knit.bgOn = e.target.checked; PX.render.trigger(); });
     const slider = (id, key) => el(id).addEventListener('input', e => {
       s[key] = parseInt(e.target.value, 10);
       el(id + '-val').textContent = s[key];

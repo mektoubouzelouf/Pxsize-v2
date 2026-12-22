@@ -104,7 +104,7 @@ PX.exporter = (function () {
 
         // JPEG et H.264 n'ont pas de canal alpha : on aplatit sur blanc,
         // sinon les zones transparentes ressortiraient en noir.
-        if (state.alpha || state.algorithm === 'stitch') {
+        if (state.alpha || state.algorithm === 'stitch' || state.algorithm === 'knit') {
           expCtx.globalCompositeOperation = 'destination-over';
           expCtx.fillStyle = '#fff';
           expCtx.fillRect(0, 0, EW, EH);

@@ -27,7 +27,7 @@ PX.controls = (function () {
     // Alpha : sans objet sur une vidéo (les frames sont toujours opaques)
     dom.alphaRow.hidden = state.sourceType === 'video';
 
-    const isStitch = state.algorithm === 'stitch';
+    const isStitch = state.algorithm === 'stitch' || state.algorithm === 'knit';
     if (PX.stitchUI.update()) PX.fx.reveal(document.getElementById('stitch-group'));
 
     if (setVisible(dom.thresholdGroup, isBW && !isLines))  PX.fx.reveal(dom.thresholdGroup);

@@ -29,6 +29,7 @@
           <option value="digits">Random Digits</option>
           <option value="lines">Line Warp</option>
           <option value="stitch">Cross Stitch</option>
+          <option value="knit">Knit</option>
         </select>
       </div>
 
@@ -100,7 +101,14 @@
             <span class="slider-val" id="st-relief-val">75</span>
           </div>
         </div>
-        <label class="st-check"><input type="checkbox" id="st-filled"> FULL STITCH</label>
+        <div class="stitch-group" id="kn-opts" hidden>
+          <div class="swatch-row">
+            <label id="kn-thread-wrap"><input type="color" id="kn-thread" value="#f6f2ea"><span class="lbl">YARN</span></label>
+            <label><input type="color" id="kn-bg" value="#b3171d"><span class="lbl">BACKGROUND</span></label>
+          </div>
+          <label class="st-check"><input type="checkbox" id="kn-bgon" checked> KNIT BACKGROUND</label>
+        </div>
+        <label class="st-check" id="st-filled-row"><input type="checkbox" id="st-filled"> FULL STITCH</label>
         <div class="stitch-group" id="st-color-opts">
           <label class="st-check"><input type="checkbox" id="st-photo-colors" checked> PHOTO COLORS</label>
         <div id="st-threads-row">

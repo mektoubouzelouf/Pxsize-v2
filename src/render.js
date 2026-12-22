@@ -54,7 +54,8 @@ PX.render = (function () {
       distortion: state.distortion,
       alpha: state.alpha,
       stitch: {
-        thread: state.stitch.thread,
+        thread: state.algorithm === 'knit' ? state.knit.thread : state.stitch.thread,
+        bg: state.algorithm === 'knit' && state.knit.bgOn ? state.knit.bg : null,
         thickness: state.stitch.thickness,
         relief: state.stitch.relief,
         filled: state.stitch.filled,
@@ -91,7 +92,7 @@ PX.render = (function () {
     }
     const d = getSourceDims();
     // Broderie : au moins 3000 px de grand côté, sinon le fil n'a pas de matière
-    if (state.algorithm === 'stitch') {
+    if (state.algorithm === 'stitch' || state.algorithm === 'knit') {
       const k = Math.max(1, 3000 / Math.max(d.w, d.h));
       return { w: Math.round(d.w * k), h: Math.round(d.h * k) };
     }
