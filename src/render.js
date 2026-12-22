@@ -53,16 +53,13 @@ PX.render = (function () {
       linesDir: state.linesDir,
       distortion: state.distortion,
       alpha: state.alpha,
-      stitch: {
-        thread: state.algorithm === 'knit' ? state.knit.thread : state.stitch.thread,
-        bg: state.algorithm === 'knit' && state.knit.bgOn ? state.knit.bg : null,
-        thickness: state.stitch.thickness,
-        relief: state.stitch.relief,
-        filled: state.stitch.filled,
-        photoColors: state.stitch.photoColors,
-        threads: state.stitch.threads,
-        removeBg: state.stitch.removeBg
-      },
+      stitch: state.algorithm === 'knit'
+        ? { thread: state.knit.thread, bg: state.knit.bgOn ? state.knit.bg : null, thickness: 70,
+            relief: state.knit.relief, filled: false, photoColors: state.knit.photoColors,
+            threads: state.knit.threads, removeBg: state.knit.removeBg }
+        : { thread: state.stitch.thread, bg: null, thickness: state.stitch.thickness,
+            relief: state.stitch.relief, filled: state.stitch.filled, photoColors: state.stitch.photoColors,
+            threads: state.stitch.threads, removeBg: state.stitch.removeBg },
       palette: state.palette.map(c => ({ color: c.color, weight: c.weight }))
     };
   }

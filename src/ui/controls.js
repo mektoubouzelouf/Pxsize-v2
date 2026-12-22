@@ -29,13 +29,15 @@ PX.controls = (function () {
 
     const isStitch = state.algorithm === 'stitch' || state.algorithm === 'knit';
     if (PX.stitchUI.update()) PX.fx.reveal(document.getElementById('stitch-group'));
+    if (PX.knitUI.update()) PX.fx.reveal(document.getElementById('knit-group'));
+    const yarnColors = state.algorithm === 'knit' ? state.knit.photoColors : state.stitch.photoColors;
 
     if (setVisible(dom.thresholdGroup, isBW && !isLines))  PX.fx.reveal(dom.thresholdGroup);
     if (setVisible(dom.ditherGroup, !isBW && !isLines && !isStitch)) PX.fx.reveal(dom.ditherGroup);
     if (setVisible(dom.linesDirGroup, isLines))             PX.fx.reveal(dom.linesDirGroup);
     if (setVisible(dom.distortionGroup, isLines))           PX.fx.reveal(dom.distortionGroup);
 
-    if (setVisible(dom.paletteGroup, !isBW && !(isStitch && state.stitch.photoColors))) {
+    if (setVisible(dom.paletteGroup, !isBW && !(isStitch && yarnColors))) {
       // Le label puis les lignes en cascade, sinon le clip du parent
       // rognerait l'animation des enfants
       PX.fx.reveal(dom.paletteGroup.querySelector('.lbl'));

@@ -101,14 +101,7 @@
             <span class="slider-val" id="st-relief-val">75</span>
           </div>
         </div>
-        <div class="stitch-group" id="kn-opts" hidden>
-          <div class="swatch-row">
-            <label id="kn-thread-wrap"><input type="color" id="kn-thread" value="#f6f2ea"><span class="lbl">YARN</span></label>
-            <label><input type="color" id="kn-bg" value="#b3171d"><span class="lbl">BACKGROUND</span></label>
-          </div>
-          <label class="st-check"><input type="checkbox" id="kn-bgon" checked> KNIT BACKGROUND</label>
-        </div>
-        <label class="st-check" id="st-filled-row"><input type="checkbox" id="st-filled"> FULL STITCH</label>
+        <label class="st-check"><input type="checkbox" id="st-filled"> FULL STITCH</label>
         <div class="stitch-group" id="st-color-opts">
           <label class="st-check"><input type="checkbox" id="st-photo-colors" checked> PHOTO COLORS</label>
         <div id="st-threads-row">
@@ -123,6 +116,39 @@
           <div class="slider-row">
             <input type="range" id="st-removebg" min="0" max="100" value="15">
             <span class="slider-val" id="st-removebg-val">15</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- Tricot (Knit uniquement) : réglages propres, indépendants de la broderie -->
+      <div class="grp stitch-group" id="knit-group" hidden>
+        <div class="swatch-row">
+          <label id="kn-thread-wrap"><input type="color" id="kn-thread" value="#f6f2ea"><span class="lbl">YARN</span></label>
+          <label><input type="color" id="kn-bg" value="#b3171d"><span class="lbl">BACKGROUND</span></label>
+        </div>
+        <label class="st-check"><input type="checkbox" id="kn-bgon" checked> KNIT BACKGROUND</label>
+        <div>
+          <div class="lbl">TEXTURE</div>
+          <div class="slider-row">
+            <input type="range" id="kn-relief" min="0" max="100" value="0">
+            <span class="slider-val" id="kn-relief-val">0</span>
+          </div>
+        </div>
+        <div class="stitch-group" id="kn-color-opts">
+          <label class="st-check"><input type="checkbox" id="kn-photo-colors" checked> PHOTO COLORS</label>
+        <div id="kn-threads-row">
+          <div class="lbl">YARN COLORS</div>
+          <div class="slider-row">
+            <input type="range" id="kn-threads" min="2" max="32" value="12">
+            <span class="slider-val" id="kn-threads-val">12</span>
+          </div>
+        </div>
+        <div>
+          <div class="lbl">REMOVE BACKGROUND</div>
+          <div class="slider-row">
+            <input type="range" id="kn-removebg" min="0" max="100" value="15">
+            <span class="slider-val" id="kn-removebg-val">15</span>
           </div>
         </div>
         </div>
@@ -269,6 +295,7 @@
 <script src="src/ui/controls.js"></script>
 <script src="src/ui/palette.js"></script>
 <script src="src/ui/stitch.js"></script>
+<script src="src/ui/knit.js"></script>
 <script src="src/ui/picker.js"></script>
 <script src="src/ui/files.js"></script>
 <script src="src/ui/video.js"></script>

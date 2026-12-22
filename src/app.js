@@ -10,6 +10,7 @@ window.PX = window.PX || {};
   PX.controls.init();
   PX.palette.init();
   PX.stitchUI.init();
+  PX.knitUI.init();
   PX.picker.init();
   PX.files.init();
   PX.video.init();
